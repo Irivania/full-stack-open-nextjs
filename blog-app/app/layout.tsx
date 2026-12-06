@@ -47,6 +47,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 Blogs
               </Link>
               <Link
+                href="/users"
+                className="rounded-md px-2.5 py-1.5 transition hover:bg-slate-100 hover:text-slate-900"
+              >
+                Users
+              </Link>
+              <Link
                 href="/blogs/new"
                 className="rounded-md bg-indigo-600 px-3 py-1.5 text-white transition hover:bg-indigo-700"
               >

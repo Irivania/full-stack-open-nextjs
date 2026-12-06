@@ -8,6 +8,7 @@ export type Blog = {
   author: string
   url: string
   likes: number
+  userId: number
 }
 
 export const getBlogs = async (): Promise<Blog[]> => {
@@ -20,11 +21,27 @@ export const getBlogById = async (id: number): Promise<Blog | undefined> => {
   })
 }
 
-export const addBlog = async (title: string, author: string, url: string) => {
+export const addBlog = async (
+  title: string,
+  author: string,
+  url: string,
+  userId?: number
+) => {
+  let resolvedUserId = userId
+
+  if (!resolvedUserId) {
+    const firstUser = await db.query.users.findFirst()
+    if (!firstUser) {
+      throw new Error("Nenhum usuário encontrado na tabela users para vincular o blog.")
+    }
+    resolvedUserId = firstUser.id
+  }
+
   await db.insert(blogsTable).values({
     title,
     author,
     url,
+    userId: resolvedUserId,
   })
 }
 
