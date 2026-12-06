@@ -11,7 +11,7 @@ const BlogsList = async ({ searchParams }: BlogsPageProps) => {
   const query = (search ?? "").trim().toLowerCase()
   const selectedAuthor = (author ?? "").trim()
 
-  const allBlogs = getBlogs()
+  const allBlogs = await getBlogs()
   const authors = Array.from(new Set(allBlogs.map((blog) => blog.author)))
 
   const blogs = [...allBlogs]

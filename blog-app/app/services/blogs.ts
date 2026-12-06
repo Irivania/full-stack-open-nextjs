@@ -1,3 +1,7 @@
+import { eq, sql } from "drizzle-orm"
+import { db } from "../../db"
+import { blogs as blogsTable } from "../../db/schema"
+
 export type Blog = {
   id: number
   title: string
@@ -6,47 +10,29 @@ export type Blog = {
   likes: number
 }
 
-const blogs: Blog[] = [
-  {
-    id: 1,
-    title: "React Server Components explained simply",
-    author: "Matti Luukkainen",
-    url: "https://example.com/rsc",
-    likes: 12,
-  },
-  {
-    id: 2,
-    title: "App Router and Server Actions in Next.js",
-    author: "Full Stack Open",
-    url: "https://example.com/app-router",
-    likes: 8,
-  },
-]
-
-let nextId = 3
-
-export const getBlogs = () => {
-  return blogs
+export const getBlogs = async (): Promise<Blog[]> => {
+  return db.query.blogs.findMany()
 }
 
-export const getBlogById = (id: number) => {
-  return blogs.find((blog) => blog.id === id)
+export const getBlogById = async (id: number): Promise<Blog | undefined> => {
+  return db.query.blogs.findFirst({
+    where: eq(blogsTable.id, id),
+  })
 }
 
-export const addBlog = (title: string, author: string, url: string) => {
-  const newBlog: Blog = {
-    id: nextId++,
+export const addBlog = async (title: string, author: string, url: string) => {
+  await db.insert(blogsTable).values({
     title,
     author,
     url,
-    likes: 0,
-  }
-  blogs.push(newBlog)
+  })
 }
 
-export const incrementLikes = (id: number) => {
-  const blog = blogs.find((b) => b.id === id)
-  if (blog) {
-    blog.likes += 1
-  }
+export const incrementLikes = async (id: number) => {
+  await db
+    .update(blogsTable)
+    .set({
+      likes: sql`${blogsTable.likes} + 1`,
+    })
+    .where(eq(blogsTable.id, id))
 }
