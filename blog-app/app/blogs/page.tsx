@@ -35,7 +35,7 @@ const BlogsList = async ({ searchParams }: BlogsPageProps) => {
         action="/blogs"
         className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
       >
-        <div className="flex-1 min-w-[200px]">
+        <div className="min-w-[200px] flex-1">
           <label
             htmlFor="search"
             className="mb-1 block text-xs font-medium text-slate-600"
@@ -96,7 +96,7 @@ const BlogsList = async ({ searchParams }: BlogsPageProps) => {
 
       {blogs.length === 0 ? (
         <p
-          data-testid="blogs-list"
+          data-testid="blogs-empty"
           className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500"
         >
           No blogs found matching the current filters.

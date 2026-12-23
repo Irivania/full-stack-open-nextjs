@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import Link from "next/link"
+import { connection } from "next/server"
 import { redirect } from "next/navigation"
 import { desc, eq } from "drizzle-orm"
 import { auth } from "@/auth"
@@ -11,6 +12,8 @@ import ApiTokensManager from "./ApiTokensManager"
 import { listUserApiTokens } from "./token-actions"
 
 async function MeContent() {
+  await connection()
+
   const session = await auth()
   const userId = Number(session?.user?.id)
 
