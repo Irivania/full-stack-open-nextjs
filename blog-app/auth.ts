@@ -5,6 +5,17 @@ import bcrypt from "bcryptjs"
 import { db } from "./db"
 import { users } from "./db/schema"
 
+declare module "next-auth" {
+  interface Session {
+    user: {
+      id: string
+      name?: string | null
+      email?: string | null
+      username?: string | null
+    }
+  }
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
@@ -42,5 +53,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   session: {
     strategy: "jwt",
+  },
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user?.id) {
+        token.sub = String(user.id)
+      }
+      if (user?.email) {
+        token.username = user.email
+      }
+      return token
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        if (token.sub) {
+          session.user.id = token.sub
+        }
+        if (typeof token.username === "string") {
+          session.user.username = token.username
+        }
+      }
+      return session
+    },
   },
 })

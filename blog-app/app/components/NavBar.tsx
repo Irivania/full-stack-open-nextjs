@@ -37,6 +37,12 @@ export default function NavBar() {
           {session ? (
             <>
               <Link
+                href="/me"
+                className="rounded-md px-2.5 py-1.5 transition hover:bg-slate-100 hover:text-slate-900"
+              >
+                Me
+              </Link>
+              <Link
                 href="/blogs/new"
                 className="rounded-md bg-indigo-600 px-3 py-1.5 text-white transition hover:bg-indigo-700"
               >

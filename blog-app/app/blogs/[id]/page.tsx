@@ -1,6 +1,9 @@
 import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { auth } from "@/auth"
+import { isBlogInReadingList } from "@/lib/reading-list"
+import { ReadingListButton } from "@/app/blogs/ReadingListButton"
 import { getBlogById } from "../../services/blogs"
 import { likeBlog } from "../../actions/blogs"
 
@@ -10,11 +13,26 @@ const BlogDetails = async ({
   params: Promise<{ id: string }>
 }) => {
   const { id } = await params
-  const blog = await getBlogById(Number(id))
+  const blogId = Number(id)
+
+  if (!Number.isInteger(blogId) || blogId <= 0) {
+    notFound()
+  }
+
+  const blog = await getBlogById(blogId)
 
   if (!blog) {
     notFound()
   }
+
+  const session = await auth()
+  const sessionUserId = Number(session?.user?.id)
+  const isAuthenticated = Boolean(
+    session && Number.isInteger(sessionUserId) && sessionUserId > 0,
+  )
+  const initialSaved = isAuthenticated
+    ? await isBlogInReadingList(sessionUserId, blog.id)
+    : false
 
   return (
     <div className="space-y-6">
@@ -47,20 +65,26 @@ const BlogDetails = async ({
           </a>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <span className="rounded-full bg-indigo-50 px-3.5 py-1.5 text-sm font-semibold text-indigo-700">
             {blog.likes} {blog.likes === 1 ? "like" : "likes"}
           </span>
 
-          <form action={likeBlog}>
-            <input type="hidden" name="id" value={blog.id} />
-            <button
-              type="submit"
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 active:scale-95"
-            >
-              Like
-            </button>
-          </form>
+          <div className="flex items-center gap-2.5">
+            {isAuthenticated && (
+              <ReadingListButton blogId={blog.id} initialSaved={initialSaved} />
+            )}
+
+            <form action={likeBlog}>
+              <input type="hidden" name="id" value={blog.id} />
+              <button
+                type="submit"
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 active:scale-95"
+              >
+                Like
+              </button>
+            </form>
+          </div>
         </div>
       </article>
     </div>
