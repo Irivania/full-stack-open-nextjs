@@ -88,7 +88,9 @@ test.describe("Blog Application", () => {
       await page.goto("/me")
 
       // Should show username on me page
-      await expect(page.getByTestId("user-username")).toBeVisible()
+      await expect(
+        page.getByRole("main").getByTestId("user-username"),
+      ).toBeVisible()
     })
 
     test("user can logout", async ({ page }) => {
@@ -318,19 +320,21 @@ test.describe("Blog Application", () => {
     test("shows user profile information", async ({ page }) => {
       await loginUser(page, "testuser", "testpass123")
       await page.goto("/me")
+      const main = page.getByRole("main")
 
       // Should show user information
-      await expect(page.getByTestId("user-profile")).toBeVisible()
-      await expect(page.getByTestId("user-name")).toContainText("Test User")
-      await expect(page.getByTestId("user-username")).toContainText("testuser")
+      await expect(main.getByTestId("user-profile")).toBeVisible()
+      await expect(main.getByTestId("user-name")).toContainText("Test User")
+      await expect(main.getByTestId("user-username")).toContainText("testuser")
     })
 
     test("shows empty reading list message", async ({ page }) => {
       await loginUser(page, "testuser", "testpass123")
       await page.goto("/me")
+      const main = page.getByRole("main")
 
-      await expect(page.getByTestId("reading-list-section")).toBeVisible()
-      await expect(page.getByTestId("empty-reading-list")).toBeVisible()
+      await expect(main.getByTestId("reading-list-section")).toBeVisible()
+      await expect(main.getByTestId("empty-reading-list")).toBeVisible()
     })
 
     test("shows reading list with unread blog", async ({ page }) => {
@@ -355,12 +359,11 @@ test.describe("Blog Application", () => {
 
       // Navigate to me page
       await page.goto("/me")
+      const main = page.getByRole("main")
 
       // Should show in unread section
-      await expect(page.getByTestId("unread-section")).toBeVisible()
-      await expect(page.getByTestId("unread-section")).toContainText(
-        "Test Blog",
-      )
+      await expect(main.getByTestId("unread-section")).toBeVisible()
+      await expect(main.getByTestId("unread-section")).toContainText("Test Blog")
     })
 
     test("can mark blog as read", async ({ page }) => {
@@ -382,16 +385,20 @@ test.describe("Blog Application", () => {
 
       // Go to me page and mark as read
       await page.goto("/me")
-      await page.waitForSelector('[data-testid^="mark-read-"]', {
-        timeout: 10000,
-      })
+      const main = page.getByRole("main")
+      await main
+        .locator('[data-testid^="mark-read-"]')
+        .first()
+        .waitFor({ timeout: 10000 })
 
       // Click the first mark as read button
-      const markReadButton = page.locator('[data-testid^="mark-read-"]').first()
+      const markReadButton = main
+        .locator('[data-testid^="mark-read-"]')
+        .first()
       await markReadButton.click()
 
       // Should now show empty unread section
-      await expect(page.getByTestId("no-unread-blogs")).toBeVisible()
+      await expect(main.getByTestId("no-unread-blogs")).toBeVisible()
     })
 
     test("shows multiple blogs in reading list", async ({ page }) => {
@@ -422,9 +429,10 @@ test.describe("Blog Application", () => {
 
       // Go to me page
       await page.goto("/me")
+      const main = page.getByRole("main")
 
       // Should show both blogs in unread section
-      const unreadSection = page.getByTestId("unread-section")
+      const unreadSection = main.getByTestId("unread-section")
       await expect(unreadSection).toContainText("First Blog")
       await expect(unreadSection).toContainText("Second Blog")
     })
@@ -432,23 +440,25 @@ test.describe("Blog Application", () => {
     test("shows API token section", async ({ page }) => {
       await loginUser(page, "testuser", "testpass123")
       await page.goto("/me")
+      const main = page.getByRole("main")
 
-      await expect(page.getByTestId("api-token-section")).toBeVisible()
-      await expect(page.getByTestId("no-token-message")).toBeVisible()
-      await expect(page.getByTestId("generate-token-button")).toBeVisible()
+      await expect(main.getByTestId("api-token-section")).toBeVisible()
+      await expect(main.getByTestId("no-token-message")).toBeVisible()
+      await expect(main.getByTestId("generate-token-button")).toBeVisible()
     })
 
     test("can generate API token", async ({ page }) => {
       await loginUser(page, "testuser", "testpass123")
       await page.goto("/me")
+      const main = page.getByRole("main")
 
       // Generate token
-      await page.getByTestId("generate-token-button").click()
+      await main.getByTestId("generate-token-button").click()
 
       // Should show the generated token
-      await expect(page.getByTestId("token-display")).toBeVisible()
+      await expect(main.getByTestId("token-display")).toBeVisible()
       // Token should be visible in a code element
-      const token = await page.getByTestId("api-token").textContent()
+      const token = await main.getByTestId("api-token").textContent()
       expect(token).toBeTruthy()
       expect(token!.length).toBeGreaterThan(10)
     })
@@ -456,18 +466,19 @@ test.describe("Blog Application", () => {
     test("can regenerate API token", async ({ page }) => {
       await loginUser(page, "testuser", "testpass123")
       await page.goto("/me")
+      const main = page.getByRole("main")
 
       // Generate first token
-      await page.getByTestId("generate-token-button").click()
-      await page.waitForSelector('[data-testid="api-token"]')
-      const firstToken = await page.getByTestId("api-token").textContent()
+      await main.getByTestId("generate-token-button").click()
+      await main.getByTestId("api-token").waitFor()
+      const firstToken = await main.getByTestId("api-token").textContent()
 
       // Generate new token without reloading
-      await page.getByTestId("generate-token-button").click()
+      await main.getByTestId("generate-token-button").click()
 
       // Wait until the token has changed
-      await expect(page.getByTestId("api-token")).not.toHaveText(firstToken!)
-      const secondToken = await page.getByTestId("api-token").textContent()
+      await expect(main.getByTestId("api-token")).not.toHaveText(firstToken!)
+      const secondToken = await main.getByTestId("api-token").textContent()
 
       // Tokens should be different
       expect(firstToken).not.toBe(secondToken)
