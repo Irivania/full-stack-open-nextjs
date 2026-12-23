@@ -1,11 +1,22 @@
 import { defineConfig } from "@playwright/test"
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import dotenv from "dotenv"
 
-const envFile =
-  process.env.CI || existsSync(".env.test") ? ".env.test" : ".env.local"
+const envFile = ".env.test"
+if (!existsSync(envFile)) {
+  throw new Error(
+    "Playwright requires blog-app/.env.test; refusing to use development environment variables.",
+  )
+}
 
-dotenv.config({ path: envFile, quiet: true })
+const testEnv = dotenv.parse(readFileSync(envFile))
+for (const key of ["DATABASE_URL", "NEXTAUTH_SECRET", "NEXTAUTH_URL"]) {
+  if (!testEnv[key]?.trim()) {
+    throw new Error(`${key} must be set in blog-app/.env.test.`)
+  }
+}
+
+dotenv.config({ path: envFile, quiet: true, override: true })
 
 export default defineConfig({
   testDir: "./tests",
