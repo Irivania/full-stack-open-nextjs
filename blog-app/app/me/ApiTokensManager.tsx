@@ -36,7 +36,10 @@ export default function ApiTokensManager({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+    <div
+      data-testid="api-token-section"
+      className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+    >
       <h3 className="text-base font-semibold text-slate-900">API Tokens</h3>
       <p className="mt-1 text-sm text-slate-500">
         Generate personal tokens for API access. The raw token is shown only once.
@@ -49,11 +52,13 @@ export default function ApiTokensManager({
           required
           minLength={2}
           maxLength={60}
+          defaultValue="My API token"
           placeholder="e.g. CLI script"
           className="min-w-56 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-hidden"
         />
         <button
           type="submit"
+          data-testid="generate-token-button"
           disabled={isPending}
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
         >
@@ -66,12 +71,18 @@ export default function ApiTokensManager({
       ) : null}
 
       {state.rawToken ? (
-        <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm">
+        <div
+          data-testid="token-display"
+          className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm"
+        >
           <p className="font-semibold text-amber-900">
             Copy this token now — it will not be shown again:
           </p>
           <div className="mt-2 flex items-center justify-between gap-2">
-            <code className="break-all rounded bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900">
+            <code
+              data-testid="api-token"
+              className="break-all rounded bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900"
+            >
               {state.rawToken}
             </code>
             <button
@@ -87,7 +98,12 @@ export default function ApiTokensManager({
 
       <ul className="mt-5 divide-y divide-slate-100">
         {initialTokens.length === 0 ? (
-          <li className="py-3 text-sm text-slate-500">No tokens created yet.</li>
+          <li
+            data-testid="no-token-message"
+            className="py-3 text-sm text-slate-500"
+          >
+            No tokens created yet.
+          </li>
         ) : (
           initialTokens.map((token) => {
             const isRevoked = Boolean(token.revokedAt)

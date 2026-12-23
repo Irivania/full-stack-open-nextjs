@@ -25,6 +25,7 @@ export function ReadingListButton({
   return (
     <button
       type="button"
+      data-testid={!compact ? "add-to-reading-list-button" : undefined}
       onClick={handleToggle}
       disabled={isPending}
       aria-pressed={initialSaved}

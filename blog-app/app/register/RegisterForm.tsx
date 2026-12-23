@@ -14,7 +14,16 @@ export default function RegisterForm() {
   return (
     <form action={formAction} className="space-y-4">
       {state.error && (
-        <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+        <p
+          data-testid={
+            state.errorField === "username"
+              ? "username-error"
+              : state.errorField === "passwordConfirm"
+                ? "passwordConfirm-error"
+                : "registration-error"
+          }
+          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700"
+        >
           {state.error}
         </p>
       )}
@@ -71,6 +80,7 @@ export default function RegisterForm() {
 
       <button
         type="submit"
+        data-testid="register-button"
         disabled={isPending}
         className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-60"
       >

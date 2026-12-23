@@ -1,0 +1,1 @@
+ALTER TABLE "reading_list" ADD COLUMN "is_read" boolean DEFAULT false NOT NULL;

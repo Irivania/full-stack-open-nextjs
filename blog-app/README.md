@@ -34,3 +34,20 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## End-to-end tests
+
+Playwright tests live in `tests/` and run from this directory. Use a dedicated
+PostgreSQL test database: the suite resets its contents before each test.
+
+Create `.env.test` with `DATABASE_URL`, `NEXTAUTH_SECRET`, and
+`NEXTAUTH_URL=http://localhost:3000`, then install the browser and run:
+
+```bash
+npx playwright install chromium
+npx drizzle-kit push
+npm run test:e2e
+```
+
+GitHub Actions uses the same environment variables as repository secrets and
+applies the Drizzle schema before running the suite.

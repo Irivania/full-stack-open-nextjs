@@ -24,12 +24,14 @@ export default function NavBar() {
           </Link>
           <Link
             href="/blogs"
+            aria-label="blogs"
             className="rounded-md px-2.5 py-1.5 transition hover:bg-slate-100 hover:text-slate-900"
           >
             Blogs
           </Link>
           <Link
             href="/users"
+            aria-label="users"
             className="rounded-md px-2.5 py-1.5 transition hover:bg-slate-100 hover:text-slate-900"
           >
             Users
@@ -38,6 +40,7 @@ export default function NavBar() {
             <>
               <Link
                 href="/me"
+                aria-label="me"
                 className="rounded-md px-2.5 py-1.5 transition hover:bg-slate-100 hover:text-slate-900"
               >
                 Me
@@ -63,12 +66,14 @@ export default function NavBar() {
             <>
               <Link
                 href="/login"
+                aria-label="login"
                 className="rounded-md px-2.5 py-1.5 transition hover:bg-slate-100 hover:text-slate-900"
               >
                 Login
               </Link>
               <Link
                 href="/register"
+                aria-label="register"
                 className="rounded-md bg-indigo-600 px-3 py-1.5 text-white transition hover:bg-indigo-700"
               >
                 Register

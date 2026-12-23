@@ -1,17 +1,6 @@
 import { Suspense } from "react"
 import Link from "next/link"
-import { redirect } from "next/navigation"
-import { auth } from "@/auth"
 import BlogForm from "./BlogForm"
-
-async function ProtectedBlogForm() {
-  const session = await auth()
-  if (!session) {
-    redirect("/login")
-  }
-
-  return <BlogForm />
-}
 
 const NewBlogPage = () => {
   return (
@@ -35,7 +24,7 @@ const NewBlogPage = () => {
           </div>
         }
       >
-        <ProtectedBlogForm />
+        <BlogForm />
       </Suspense>
     </div>
   )

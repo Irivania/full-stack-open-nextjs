@@ -100,6 +100,7 @@ export default function BlogForm() {
       <div className="pt-2">
         <button
           type="submit"
+          data-testid="create-blog-button"
           disabled={isPending}
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 active:scale-95 disabled:opacity-60"
         >

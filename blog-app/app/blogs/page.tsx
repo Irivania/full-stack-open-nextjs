@@ -46,6 +46,7 @@ const BlogsList = async ({ searchParams }: BlogsPageProps) => {
             id="search"
             type="search"
             name="search"
+            data-testid="filter-input"
             defaultValue={search ?? ""}
             placeholder="Search by title or author..."
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
@@ -77,6 +78,7 @@ const BlogsList = async ({ searchParams }: BlogsPageProps) => {
         <div className="flex items-center gap-2">
           <button
             type="submit"
+            data-testid="search-button"
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
           >
             Filter
@@ -93,11 +95,14 @@ const BlogsList = async ({ searchParams }: BlogsPageProps) => {
       </form>
 
       {blogs.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+        <p
+          data-testid="blogs-list"
+          className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500"
+        >
           No blogs found matching the current filters.
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul data-testid="blogs-list" className="space-y-3">
           {blogs.map((blog) => (
             <li
               key={blog.id}

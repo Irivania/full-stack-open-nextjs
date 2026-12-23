@@ -3,6 +3,7 @@ import {
   serial,
   text,
   integer,
+  boolean,
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core"
@@ -48,6 +49,7 @@ export const readingList = pgTable(
     blogId: integer("blog_id")
       .notNull()
       .references(() => blogs.id, { onDelete: "cascade" }),
+    isRead: boolean("is_read").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [

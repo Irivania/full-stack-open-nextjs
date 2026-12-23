@@ -37,12 +37,17 @@ export const addBlog = async (
     resolvedUserId = firstUser.id
   }
 
-  await db.insert(blogsTable).values({
-    title,
-    author,
-    url,
-    userId: resolvedUserId,
-  })
+  const [blog] = await db
+    .insert(blogsTable)
+    .values({
+      title,
+      author,
+      url,
+      userId: resolvedUserId,
+    })
+    .returning({ id: blogsTable.id })
+
+  return blog
 }
 
 export const incrementLikes = async (id: number) => {

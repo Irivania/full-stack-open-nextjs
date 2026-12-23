@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { auth } from "@/auth"
+import { addToReadingList } from "@/lib/reading-list"
 import { addBlog, incrementLikes } from "../services/blogs"
 
 export type BlogFormState = {
@@ -25,7 +26,8 @@ export const createBlog = async (
   formData: FormData,
 ): Promise<BlogFormState> => {
   const session = await auth()
-  if (!session) {
+  const userId = Number(session?.user?.id)
+  if (!session || !Number.isInteger(userId) || userId <= 0) {
     redirect("/login")
   }
 
@@ -53,7 +55,8 @@ export const createBlog = async (
     }
   }
 
-  await addBlog(title, author, url)
+  const blog = await addBlog(title, author, url, userId)
+  await addToReadingList(userId, blog.id)
 
   revalidatePath("/blogs")
 

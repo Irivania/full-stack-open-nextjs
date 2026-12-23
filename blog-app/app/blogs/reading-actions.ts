@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { auth } from "@/auth"
 import {
   addToReadingList,
+  markReadingListItemAsRead,
   removeFromReadingList,
 } from "@/lib/reading-list"
 
@@ -33,5 +34,17 @@ export async function toggleReadingListAction(
 
   revalidatePath("/blogs")
   revalidatePath(`/blogs/${blogId}`)
+  revalidatePath("/me")
+}
+
+export async function markReadingListItemAsReadAction(
+  blogId: number,
+): Promise<void> {
+  const userId = await getAuthenticatedUserId()
+  if (!userId || !Number.isInteger(blogId) || blogId <= 0) {
+    return
+  }
+
+  await markReadingListItemAsRead(userId, blogId)
   revalidatePath("/me")
 }

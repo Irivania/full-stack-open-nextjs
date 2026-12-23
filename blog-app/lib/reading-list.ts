@@ -10,6 +10,7 @@ export async function listUserReadingList(userId: number) {
       author: blogs.author,
       url: blogs.url,
       likes: blogs.likes,
+      isRead: readingList.isRead,
     })
     .from(readingList)
     .innerJoin(blogs, eq(readingList.blogId, blogs.id))
@@ -39,5 +40,15 @@ export async function addToReadingList(userId: number, blogId: number) {
 export async function removeFromReadingList(userId: number, blogId: number) {
   await db
     .delete(readingList)
+    .where(and(eq(readingList.userId, userId), eq(readingList.blogId, blogId)))
+}
+
+export async function markReadingListItemAsRead(
+  userId: number,
+  blogId: number,
+) {
+  await db
+    .update(readingList)
+    .set({ isRead: true })
     .where(and(eq(readingList.userId, userId), eq(readingList.blogId, blogId)))
 }

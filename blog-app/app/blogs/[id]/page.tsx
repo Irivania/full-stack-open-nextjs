@@ -43,12 +43,18 @@ const BlogDetails = async ({
         ← Back to blogs
       </Link>
 
-      <article className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <article
+        data-testid="blog-detail"
+        className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+      >
         <div className="space-y-1">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h2
+            data-testid="blog-title"
+            className="text-2xl font-bold tracking-tight text-slate-900"
+          >
             {blog.title}
           </h2>
-          <p className="text-sm text-slate-500">
+          <p data-testid="blog-author" className="text-sm text-slate-500">
             Added by <span className="font-medium text-slate-700">{blog.author}</span>
           </p>
         </div>

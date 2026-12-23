@@ -8,6 +8,7 @@ import { users } from "@/db/schema"
 
 export type RegisterFormState = {
   error?: string
+  errorField?: "username" | "passwordConfirm"
   values?: {
     username: string
     name: string
@@ -32,6 +33,7 @@ export const registerUser = async (
   if (username.length < 4) {
     return {
       error: "Username must be at least 4 characters long",
+      errorField: "username",
       values: { username, name },
     }
   }
@@ -53,6 +55,7 @@ export const registerUser = async (
   if (password !== confirmPassword) {
     return {
       error: "Passwords do not match",
+      errorField: "passwordConfirm",
       values: { username, name },
     }
   }

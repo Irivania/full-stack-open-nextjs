@@ -7,7 +7,10 @@ export default function Notification() {
   if (!message) return null
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pt-4">
+    <div
+      data-testid="notification"
+      className="mx-auto w-full max-w-3xl px-4 pt-4"
+    >
       <div
         role="status"
         className={`rounded-lg border px-4 py-3 text-sm font-medium shadow-xs ${
