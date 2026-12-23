@@ -27,7 +27,7 @@ jobs:
         run: npm ci
 
       - name: Test database URL normalization
-        run: node --test ./scripts/database-url.test.mjs ./scripts/write-test-env.mjs
+        run: node --test ./scripts/database-url.test.mjs ./scripts/write-test-env.test.mjs
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
