@@ -270,7 +270,7 @@ test.describe("Blog Application", () => {
 
       await page.goto("/blogs")
 
-      const blogsList = page.getByTestId("blogs-list")
+      const blogsList = page.getByRole("list")
       await expect(blogsList).toHaveCount(1)
 
       // All blogs should be visible initially
@@ -279,8 +279,9 @@ test.describe("Blog Application", () => {
       await expect(blogsList).toContainText("React Advanced")
 
       // Filter by "React"
-      await page.getByTestId("filter-input").fill("React")
-      await page.getByTestId("search-button").click()
+      await page.getByRole("searchbox").fill("React")
+      await page.getByRole("button", { name: "Filter" }).click()
+      await expect(page).toHaveURL(/\/blogs\?search=React/)
       await expect(blogsList).toHaveCount(1)
 
       // Only React blogs should be visible

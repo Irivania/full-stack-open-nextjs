@@ -17,6 +17,8 @@ for (const key of ["DATABASE_URL", "NEXTAUTH_SECRET", "NEXTAUTH_URL"]) {
 }
 
 dotenv.config({ path: envFile, quiet: true, override: true })
+process.env.AUTH_SECRET = testEnv.NEXTAUTH_SECRET
+process.env.AUTH_URL = testEnv.NEXTAUTH_URL
 
 export default defineConfig({
   testDir: "./tests",
@@ -30,6 +32,11 @@ export default defineConfig({
   webServer: {
     command: "npm run dev",
     url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
+    env: {
+      ...process.env,
+      AUTH_SECRET: testEnv.NEXTAUTH_SECRET,
+      AUTH_URL: testEnv.NEXTAUTH_URL,
+    },
   },
 })

@@ -1,19 +1,12 @@
 import { readFileSync } from "node:fs"
 import { neon } from "@neondatabase/serverless"
 import { readMigrationFiles } from "drizzle-orm/migrator"
-import { parse } from "dotenv"
+import { resolveDatabaseUrl } from "./database-url.mjs"
 
 const migrationsFolder = "./drizzle"
 const migrationsSchema = "drizzle"
 const migrationsTable = "__drizzle_migrations"
-const env = parse(readFileSync(".env.test"))
-const databaseUrl = env.DATABASE_URL_UNPOOLED || env.DATABASE_URL
-
-if (!databaseUrl) {
-  throw new Error(
-    "DATABASE_URL or DATABASE_URL_UNPOOLED must be set in blog-app/.env.test.",
-  )
-}
+const databaseUrl = resolveDatabaseUrl()
 
 const journal = JSON.parse(
   readFileSync(`${migrationsFolder}/meta/_journal.json`, "utf8"),

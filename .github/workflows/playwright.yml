@@ -26,6 +26,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test database URL normalization
+        run: node --test ./scripts/database-url.test.mjs ./scripts/write-test-env.mjs
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
@@ -35,17 +38,10 @@ jobs:
           DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
           NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
           NEXTAUTH_URL: ${{ secrets.NEXTAUTH_URL }}
-        run: |
-          set -euo pipefail
-          if [ -z "$DATABASE_URL" ] || [ -z "$NEXTAUTH_SECRET" ] || [ -z "$NEXTAUTH_URL" ]; then
-            echo "DATABASE_URL, NEXTAUTH_SECRET, and NEXTAUTH_URL repository secrets are required."
-            exit 1
-          fi
-          printf 'DATABASE_URL=%s\nNEXTAUTH_SECRET=%s\nNEXTAUTH_URL=%s\n' \
-            "$DATABASE_URL" "$NEXTAUTH_SECRET" "$NEXTAUTH_URL" > .env.test
-          if [ -n "$DATABASE_URL_UNPOOLED" ]; then
-            printf 'DATABASE_URL_UNPOOLED=%s\n' "$DATABASE_URL_UNPOOLED" >> .env.test
-          fi
+          AUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+          AUTH_URL: ${{ secrets.NEXTAUTH_URL }}
+          AUTH_TRUST_HOST: "true"
+        run: node ./scripts/write-test-env.mjs
 
       - name: Apply database migrations via Neon HTTP
         env:
@@ -60,6 +56,14 @@ jobs:
         run: node ./scripts/check-migrations-neon.mjs
 
       - name: Run Playwright tests
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+          NEXTAUTH_URL: ${{ secrets.NEXTAUTH_URL }}
+          AUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+          AUTH_URL: ${{ secrets.NEXTAUTH_URL }}
+          AUTH_TRUST_HOST: "true"
         run: npm run test:e2e
 
       - uses: actions/upload-artifact@v4

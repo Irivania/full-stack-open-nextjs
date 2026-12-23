@@ -41,6 +41,13 @@ export const loginUser = async (
   password: string,
 ) => {
   await page.goto("/login")
+  const csrfStatus = await page.evaluate(async () => {
+    const response = await fetch("/api/auth/csrf", { cache: "no-store" })
+    return response.status
+  })
+  if (csrfStatus !== 200) {
+    throw new Error(`Failed to initialize the login CSRF token: ${csrfStatus}`)
+  }
   await page.getByLabel("Username", { exact: true }).fill(username)
   await page.getByLabel("Password", { exact: true }).fill(password)
   await page.getByRole("button", { name: "Login" }).click()

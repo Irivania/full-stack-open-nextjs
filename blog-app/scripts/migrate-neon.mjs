@@ -1,55 +1,11 @@
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { neon } from "@neondatabase/serverless"
 import { readMigrationFiles } from "drizzle-orm/migrator"
-import { parse } from "dotenv"
+import { resolveDatabaseUrl } from "./database-url.mjs"
 
 const migrationsFolder = "./drizzle"
 const migrationsSchema = "drizzle"
 const migrationsTable = "__drizzle_migrations"
-
-function normalizeConnectionString(rawValue) {
-  if (typeof rawValue !== "string") {
-    return ""
-  }
-
-  return rawValue
-    .trim()
-    .replace(/^psql\s+/i, "")
-    .replace(/^['"]|['"]$/g, "")
-    .trim()
-}
-
-function resolveDatabaseUrl() {
-  const envCandidates = [
-    process.env.DATABASE_URL_UNPOOLED,
-    process.env.DATABASE_URL,
-  ]
-
-  if (existsSync(".env.test")) {
-    const testEnv = parse(readFileSync(".env.test", "utf8"))
-    envCandidates.push(testEnv.DATABASE_URL_UNPOOLED, testEnv.DATABASE_URL)
-  }
-
-  for (const candidate of envCandidates) {
-    const normalized = normalizeConnectionString(candidate)
-    if (!normalized) {
-      continue
-    }
-
-    try {
-      const parsed = new URL(normalized)
-      if (parsed.protocol === "postgres:" || parsed.protocol === "postgresql:") {
-        return normalized
-      }
-    } catch {
-      // Tenta o próximo candidato válido.
-    }
-  }
-
-  throw new Error(
-    "A valid DATABASE_URL_UNPOOLED or DATABASE_URL must be set in the environment or in blog-app/.env.test.",
-  )
-}
 
 const databaseUrl = resolveDatabaseUrl()
 
