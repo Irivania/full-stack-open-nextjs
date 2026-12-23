@@ -1,5 +1,17 @@
+import { Suspense } from "react"
 import Link from "next/link"
-import { createBlog } from "../../actions/blogs"
+import { redirect } from "next/navigation"
+import { auth } from "@/auth"
+import BlogForm from "./BlogForm"
+
+async function ProtectedBlogForm() {
+  const session = await auth()
+  if (!session) {
+    redirect("/login")
+  }
+
+  return <BlogForm />
+}
 
 const NewBlogPage = () => {
   return (
@@ -16,70 +28,15 @@ const NewBlogPage = () => {
         </Link>
       </div>
 
-      <form
-        action={createBlog}
-        className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+      <Suspense
+        fallback={
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-xs">
+            Loading form...
+          </div>
+        }
       >
-        <div>
-          <label
-            htmlFor="title"
-            className="mb-1 block text-sm font-medium text-slate-700"
-          >
-            Title
-          </label>
-          <input
-            id="title"
-            type="text"
-            name="title"
-            required
-            placeholder="e.g. Understanding Server Actions"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="author"
-            className="mb-1 block text-sm font-medium text-slate-700"
-          >
-            Author
-          </label>
-          <input
-            id="author"
-            type="text"
-            name="author"
-            required
-            placeholder="e.g. Matti Luukkainen"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="url"
-            className="mb-1 block text-sm font-medium text-slate-700"
-          >
-            URL
-          </label>
-          <input
-            id="url"
-            type="url"
-            name="url"
-            required
-            placeholder="https://example.com/article"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-          />
-        </div>
-
-        <div className="pt-2">
-          <button
-            type="submit"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 active:scale-95"
-          >
-            Create
-          </button>
-        </div>
-      </form>
+        <ProtectedBlogForm />
+      </Suspense>
     </div>
   )
 }
