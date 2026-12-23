@@ -209,7 +209,7 @@ test.describe("Blog Application", () => {
       await expect(page.getByTestId("notification")).toBeVisible()
 
       // Blog should appear in the list
-      const blogsList = page.getByTestId("blogs-list")
+      const blogsList = page.getByRole("main").getByTestId("blogs-list")
       await expect(blogsList).toHaveCount(1)
       await expect(blogsList).toContainText("Test Blog")
     })
@@ -234,7 +234,7 @@ test.describe("Blog Application", () => {
       await page.goto("/blogs")
 
       // Both blogs should be visible
-      const blogsList = page.getByTestId("blogs-list")
+      const blogsList = page.getByRole("main").getByTestId("blogs-list")
       await expect(blogsList).toHaveCount(1)
       await expect(blogsList).toContainText("First Blog")
       await expect(blogsList).toContainText("Second Blog")
@@ -272,7 +272,7 @@ test.describe("Blog Application", () => {
 
       await page.goto("/blogs")
 
-      const blogsList = page.getByRole("list")
+      const blogsList = page.getByRole("main").getByRole("list")
       await expect(blogsList).toHaveCount(1)
 
       // All blogs should be visible initially
@@ -299,7 +299,7 @@ test.describe("Blog Application", () => {
       await page.goto("/blogs")
 
       // Should show 0 likes initially
-      const blogsList = page.getByTestId("blogs-list")
+      const blogsList = page.getByRole("main").getByTestId("blogs-list")
       await expect(blogsList).toHaveCount(1)
       await expect(blogsList).toContainText("0 likes")
     })

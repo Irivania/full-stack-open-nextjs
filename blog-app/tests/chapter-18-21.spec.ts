@@ -21,9 +21,10 @@ test("API token authenticates GET /api/me and missing tokens return 401", async 
 
   await loginUser(page, "testuser", "testpass123")
   await page.goto("/me")
-  await page.getByTestId("generate-token-button").click()
+  const main = page.getByRole("main")
+  await main.getByTestId("generate-token-button").click()
 
-  const token = await page.getByTestId("api-token").textContent()
+  const token = await main.getByTestId("api-token").textContent()
   expect(token).toBeTruthy()
 
   const authenticatedResponse = await request.get("/api/me", {
@@ -45,10 +46,11 @@ test("new blogs enter the unread list and can be marked as read", async ({
   await createBlog(page, "My new blog", "Test Author", "http://testblog.com")
 
   await page.goto("/me")
-  const unreadSection = page.getByTestId("unread-section")
+  const main = page.getByRole("main")
+  const unreadSection = main.getByTestId("unread-section")
   await expect(unreadSection).toContainText("My new blog")
 
-  await page.getByRole("button", { name: "mark as read" }).click()
-  await expect(page.getByTestId("no-unread-blogs")).toBeVisible()
-  await expect(page.getByTestId("read-section")).toContainText("My new blog")
+  await main.getByRole("button", { name: "mark as read" }).click()
+  await expect(main.getByTestId("no-unread-blogs")).toBeVisible()
+  await expect(main.getByTestId("read-section")).toContainText("My new blog")
 })
